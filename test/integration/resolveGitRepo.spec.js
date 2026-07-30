@@ -33,8 +33,13 @@ describe('resolveGitRepo', () => {
   }) => {
     const { gitConfigDir } = await resolveGitRepo()
 
-    // Path ends in "/.git"
-    expect(normalizePath(gitConfigDir)).toEqual(normalizePath(path.join(REPO_ROOT, '.git')))
+    const { stdout: absoluteGitDir } = spawnSync('git', ['rev-parse', '--absolute-git-dir'], {
+      cwd: REPO_ROOT,
+      encoding: 'utf-8',
+    })
+
+    // Path is "<repo root>/.git" or "<main repo>/.git/worktrees/<name>"
+    expect(normalizePath(gitConfigDir)).toEqual(normalizePath(absoluteGitDir.trim()))
 
     const { stderr } = spawnSync('git', ['rev-parse', '--show-toplevel'], {
       cwd: gitConfigDir,
