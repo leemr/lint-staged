@@ -115,6 +115,14 @@ program
   .addOption(new Option('-r, --relative', 'pass relative filepaths to tasks').default(false))
   .addOption(
     new Option(
+      '--show-titles [only]',
+      'label each glob group with its task title, or with "only" replace the pattern by the title'
+    )
+      .default(false)
+      .choices(['only'])
+  )
+  .addOption(
+    new Option(
       '-v, --verbose',
       'show task output even when tasks succeed; by default only failed output is shown'
     ).default(false)
@@ -144,6 +152,7 @@ const options = {
   quiet: !!cliOptions.quiet,
   relative: !!cliOptions.relative,
   revert: !!cliOptions.revert, // commander inverts `no-<x>` flags to `!x`
+  showTitles: cliOptions.showTitles, // `true`, or the string 'only'
   stash: !!cliOptions.stash, // commander inverts `no-<x>` flags to `!x`
   verbose: !!cliOptions.verbose,
 }

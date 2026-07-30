@@ -123,6 +123,9 @@ Options:
   --hide-unstaged                    hide all unstaged changes, instead of just partially staged (default: false)
   -q, --quiet                        disable lint-staged’s own console output (default: false)
   -r, --relative                     pass relative filepaths to tasks (default: false)
+  --show-titles [only]               label each glob group with its task title, or with "only"
+                                     replace the pattern by the title (choices: "only", default:
+                                     false)
   -v, --verbose                      show task output even when tasks succeed; by default only failed output is shown
                                      (default: false)
   -h, --help                         display help for command
@@ -205,6 +208,36 @@ Pass filepaths relative to `process.cwd()` (where `lint-staged` runs) to tasks. 
 #### `--no-revert`
 
 By default all task modifications will be reverted in case of an error. This option will disable the behavior, and apply task modifications to the index before aborting the commit.
+
+#### `--show-titles`
+
+Label each glob group with the `title` of its [JavaScript function task](#javascript-functions), so that the output reads as task names instead of glob patterns. The pattern is still shown after the title, because a group that matched no files needs to show what it looked for. Groups whose task has no `title` are unchanged, and so is the default output. Note that titled rows are longer, and a narrow terminal truncates them.
+
+```
+❯ npx lint-staged --show-titles
+✔ Backed up original state in git stash (2f2b2f8)
+❯ Running tasks for staged files...
+  ❯ lint-staged.config.mjs — 2 files
+    ❯ Log staged JS files to console — *.js — 1 file
+      ⠹ Log staged JS files to console
+    ↓ Check styles — *.css — no files
+```
+
+The title also labels the task inside the group, so an open group shows it twice.
+
+Use `--show-titles=only` to replace the pattern by the title instead of putting the title in front of it:
+
+```
+❯ npx lint-staged --show-titles=only
+✔ Backed up original state in git stash (2f2b2f8)
+❯ Running tasks for staged files...
+  ❯ lint-staged.config.mjs — 2 files
+    ❯ Log staged JS files to console — 1 file
+      ⠹ Log staged JS files to console
+    ↓ Check styles — no files
+```
+
+The rows are shorter, but a group that matched no files no longer shows what it looked for, so a mistake in the pattern is harder to see.
 
 #### `--verbose`
 

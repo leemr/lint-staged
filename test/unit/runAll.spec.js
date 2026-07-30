@@ -417,6 +417,80 @@ describe('runAll', () => {
     expect(task).toHaveBeenCalledExactlyOnceWith(['foo.js'])
   })
 
+  it('should label the glob group by pattern only, by default', async ({ expect }) => {
+    getStagedFiles.mockImplementationOnce(async () => [{ filepath: 'foo.js', status: 'A' }])
+
+    const configObject = { '*.js': { title: 'My task', task: vi.fn() } }
+
+    searchConfigs.mockImplementationOnce(async () => ({ '': configObject }))
+
+    mockGitWorkflow.runTasks.mockImplementationOnce(async (ctx, task, { listrTasks }) =>
+      task.newListr(listrTasks)
+    )
+
+    await runAll({ configObject })
+
+    expect(console.printHistory()).toMatch(/"title":"\*\.js — 1 file"/)
+  })
+
+  it('should label the glob group with the function task title when showTitles is used', async ({
+    expect,
+  }) => {
+    getStagedFiles.mockImplementationOnce(async () => [{ filepath: 'foo.js', status: 'A' }])
+
+    const configObject = { '*.js': { title: 'My task', task: vi.fn() } }
+
+    searchConfigs.mockImplementationOnce(async () => ({ '': configObject }))
+
+    mockGitWorkflow.runTasks.mockImplementationOnce(async (ctx, task, { listrTasks }) =>
+      task.newListr(listrTasks)
+    )
+
+    await runAll({ configObject, showTitles: true })
+
+    expect(console.printHistory()).toMatch(/"title":"My task — \*\.js — 1 file"/)
+  })
+
+  it('should label the glob group with the title alone when showTitles is "only"', async ({
+    expect,
+  }) => {
+    getStagedFiles.mockImplementationOnce(async () => [{ filepath: 'foo.js', status: 'A' }])
+
+    const configObject = { '*.js': { title: 'My task', task: vi.fn() } }
+
+    searchConfigs.mockImplementationOnce(async () => ({ '': configObject }))
+
+    mockGitWorkflow.runTasks.mockImplementationOnce(async (ctx, task, { listrTasks }) =>
+      task.newListr(listrTasks)
+    )
+
+    await runAll({ configObject, showTitles: 'only' })
+
+    expect(console.printHistory()).toMatch(/"title":"My task — 1 file"/)
+  })
+
+  it('should label a skipped glob group with the title and pattern when showTitles is used', async ({
+    expect,
+  }) => {
+    getStagedFiles.mockImplementationOnce(async () => [{ filepath: 'foo.js', status: 'A' }])
+
+    /** The `*.js` group is only here so that the run has something to do at all. */
+    const configObject = {
+      '*.js': { title: 'JS task', task: vi.fn() },
+      '*.css': { title: 'My task', task: vi.fn() },
+    }
+
+    searchConfigs.mockImplementationOnce(async () => ({ '': configObject }))
+
+    mockGitWorkflow.runTasks.mockImplementationOnce(async (ctx, task, { listrTasks }) =>
+      task.newListr(listrTasks)
+    )
+
+    await runAll({ configObject, showTitles: true })
+
+    expect(console.printHistory()).toMatch(/My task — \*\.css — no files/)
+  })
+
   it('should reject immediately when continueOnError is false (default)', async ({ expect }) => {
     getStagedFiles.mockImplementationOnce(async () => [{ filepath: 'foo.js', status: 'A' }])
     searchConfigs.mockImplementationOnce(async () => ({
